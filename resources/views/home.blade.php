@@ -143,7 +143,6 @@
             margin-right: -50vw; 
         }
 
-        /* ===== KERANJANG BELANJA MODAL ===== */
         #cartModal .modal-content { border-radius: 4px; border: none; background: #f5f5f5; }
         #cartModal .modal-header { background: #fff; border-bottom: none; padding: 15px 25px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); z-index: 10; }
         #cartModal .modal-header .modal-title { font-weight: 500; font-size: 1.25rem; color: var(--primary-green); }
@@ -226,10 +225,17 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
-        /* Animations & Skeleton */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
         }
         .fade-in { animation: fadeInUp 0.6s ease-out forwards; }
         .skeleton {
@@ -346,8 +352,7 @@
                 </div>
             </div>
         @endforeach
-        
-        <!-- Tombol FAB Mitra -->
+
     </div>
 </div>
 
@@ -503,21 +508,18 @@
             </div>
             <div class="modal-body position-relative">
                 <div id="cartContent">
-                    <!-- Dirender melalui JS -->
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- FAB Mitra -->
 <div class="fab-mitra" onclick="openMitraModal()">
     <div class="fab-badge">Baru</div>
     <i class="bi bi-shop"></i>
     <span>Daftarkan Hasil Panen</span>
 </div>
 
-<!-- ===== CHECKOUT PAYMENT MODAL ===== -->
 <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg border-0" style="border-radius: 16px;">
@@ -526,11 +528,11 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
-                <form action="/api/checkout" method="POST" id="checkoutForm" onsubmit="return submitCheckout()">
+                <form action="/api/checkout" method="POST" id="checkoutForm" onsubmit="return submitCheckout()" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="cart" id="checkoutCartData">
                     
-                    <div class="mb-3">
+                        <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Total Pembayaran</label>
                         <h3 class="fw-bold text-success" id="paymentTotalDisplay">Rp 0</h3>
                     </div>
@@ -539,23 +541,24 @@
                         <label class="form-label small fw-bold text-muted">Metode Pembayaran</label>
                         <select name="payment_method" id="paymentMethodSelect" class="form-select bg-light border-0 py-2" required onchange="toggleBankInstructions(this.value)">
                             <option value="">-- Pilih Metode --</option>
-                            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
-                            <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
-                            <option value="QRIS">QRIS PanenHub</option>
+                            <option value="Transfer ke Rekening Mitra">Transfer ke Rekening Mitra</option>
                             <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
                         </select>
                     </div>
 
-                    <div id="bankInstructions" class="mb-3 p-3 bg-warning-subtle rounded border border-warning" style="display:none">
-                        <div id="bankBCA" class="bank-detail" style="display:none">
-                            <p class="mb-1 small fw-bold">No. Rekening BCA:</p>
-                            <h5 class="fw-bold mb-0">8010 4422 99 a/n PanenHub</h5>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Rekening Tujuan</label>
+                        <div id="bankInstructions" class="mb-3 p-3 bg-warning-subtle rounded border border-warning" style="display:none"></div>
+                        <input type="hidden" name="selected_bank" id="selectedBankInput" value="">
+                    </div>
+
+                    <div id="proofOfPaymentContainer" class="mb-3" style="display:none">
+                        <label class="form-label small fw-bold text-muted">Upload Bukti Transfer</label>
+                        <div class="border rounded-3 p-3 bg-light text-center">
+                            <i class="bi bi-cloud-arrow-up fs-2 text-success mb-2 d-block"></i>
+                            <input type="file" name="proof_of_payment" id="proofOfPaymentInput" class="form-control form-control-sm" accept="image/*">
+                            <div class="form-text small mt-1">Upload foto atau screenshot bukti transfer Anda.</div>
                         </div>
-                        <div id="bankMandiri" class="bank-detail" style="display:none">
-                            <p class="mb-1 small fw-bold">No. Rekening Mandiri:</p>
-                            <h5 class="fw-bold mb-0">131 000 8899 775 a/n PT Panen Digital</h5>
-                        </div>
-                        <p class="mt-2 mb-0 x-small text-muted" style="font-size: 0.7rem;">Silahkan transfer sesuai total biaya. Verifikasi dilakukan otomatis setelah pembayaran.</p>
                     </div>
 
                     <div class="mb-3">
@@ -594,8 +597,8 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const isAuthenticated = @auth true @else false @endauth;
+    const mitraBanks = {!! isset($mitraBanks) ? json_encode($mitraBanks) : '{}' !!};
 
-    // ===== MODAL HELPERS =====
     function openLogin() { new bootstrap.Modal(document.getElementById('loginModal')).show(); }
     function openRegister() { new bootstrap.Modal(document.getElementById('registerModal')).show(); }
     function openMitraModal() { new bootstrap.Modal(document.getElementById('mitraModal')).show(); }
@@ -606,23 +609,48 @@
 
     function toggleBankInstructions(val) {
         var box = document.getElementById('bankInstructions');
-        var bca = document.getElementById('bankBCA');
-        var mandiri = document.getElementById('bankMandiri');
+        var hiddenInput = document.getElementById('selectedBankInput');
+        var proofContainer = document.getElementById('proofOfPaymentContainer');
+        var proofInput = document.getElementById('proofOfPaymentInput');
         
+        hiddenInput.value = '';
+        box.innerHTML = '';
         box.style.display = 'none';
-        bca.style.display = 'none';
-        mandiri.style.display = 'none';
+        proofContainer.style.display = 'none';
+        proofInput.required = false;
 
-        if (val === 'Transfer Bank BCA') {
+        if (val === 'Transfer ke Rekening Mitra') {
+            proofContainer.style.display = 'block';
+            proofInput.required = true;
             box.style.display = 'block';
-            bca.style.display = 'block';
-        } else if (val === 'Transfer Bank Mandiri') {
-            box.style.display = 'block';
-            mandiri.style.display = 'block';
+            // Generate radio list of banks per mitra in cart
+            var selectedCart = getCart().filter(function(i) { return i.selected; });
+            var mitraNames = new Set();
+            selectedCart.forEach(function(item) { mitraNames.add(item.mitra); });
+            var html = '';
+            mitraNames.forEach(function(m) {
+                if (mitraBanks[m] && mitraBanks[m].length > 0) {
+                    html += '<h6 class="fw-bold mt-2 text-dark border-bottom pb-1">Rekening ' + m + '</h6>';
+                    mitraBanks[m].forEach(function(b) {
+                        var radioId = 'bank_' + b.id;
+                        html += '<div class="form-check mb-2">';
+                        html += '<input class="form-check-input" type="radio" name="bank_option" id="' + radioId + '" value="' + b.id + '" onchange="document.getElementById(\'selectedBankInput\').value = this.value;">';
+                        html += '<label class="form-check-label" for="' + radioId + '">';
+                        html += '<div class="bank-detail bg-white p-2 rounded border">';
+                        html += '<p class="mb-0 small fw-bold text-primary">' + b.bank_name + '</p>';
+                        html += '<h5 class="fw-bold mb-0 text-dark">' + b.account_number + '</h5>';
+                        html += '<div class="small text-muted">a/n ' + b.account_name + '</div>';
+                        html += '</div>';
+                        html += '</label></div>';
+                    });
+                } else {
+                    html += '<div class="small text-danger mb-2">Mitra ' + m + ' belum mengatur rekening bank. Silakan pilih metode lain.</div>';
+                }
+            });
+            box.innerHTML = html;
+            }
         }
-    }
 
-    // ===== PENCARIAN PRODUK (SEARCH) =====
     function filterProducts() {
         var input = document.getElementById('searchInput');
         var filter = input.value.toLowerCase();
@@ -642,7 +670,6 @@
         }
     }
 
-    // ===== SWITCH TAB MITRA =====
     function switchMitraTab(tab) {
         const formGabung = document.getElementById('formGabung');
         const formMasuk = document.getElementById('formMasuk');
@@ -657,7 +684,6 @@
         }
     }
 
-    // ===== KERANJANG BELANJA (CART) =====
     function getCart() {
         var raw = JSON.parse(localStorage.getItem('panenhub_cart') || '[]');
         var needsSave = false;
@@ -699,10 +725,16 @@
         saveCart(cart);
 
         var toast = document.createElement('div');
-        toast.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>' + name + ' ditambahkan ke keranjang!';
-        toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;padding:12px 28px;border-radius:50px;font-weight:600;font-size:0.9rem;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.15);animation:fadeInUp .3s ease;';
+        toast.innerHTML = '<div class="mb-3"><i class="bi bi-check-circle-fill" style="font-size: 3.5rem; display: block;"></i></div>' + 
+                         '<div class="fw-bold fs-4 mb-2">Berhasil!</div>' +
+                         '<div class="small opacity-75">' + name + ' telah ditambahkan ke keranjang belanja Anda.</div>';
+        toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(46, 125, 50, 0.95);backdrop-filter:blur(10px);color:#fff;padding:40px 60px;border-radius:24px;z-index:9999;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);animation:zoomIn .4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;text-align:center;min-width:320px;border:1px solid rgba(255,255,255,0.1);';
         document.body.appendChild(toast);
-        setTimeout(function() { toast.remove(); }, 2000);
+        
+        setTimeout(function() { 
+            toast.style.animation = 'fadeOut .3s ease forwards';
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 1800);
     }
 
     function removeFromCart(id) {
@@ -851,7 +883,6 @@
             '</div>' +
         '</div>';
 
-        // Sticky Footer Bottom summary
         html += '<div class="shopee-sticky-footer">' +
             '<div class="d-flex align-items-center">' +
                 '<input type="checkbox" ' + (allSelected ? 'checked' : '') + ' data-action="toggle-all" class="me-3 cursor-pointer" style="width: 18px; height: 18px; accent-color: var(--primary-green);">' +
@@ -881,7 +912,6 @@
         return true;
     }
 
-    // Event Delegation
     document.addEventListener('change', function(e) {
         var target = e.target.closest('input[type="checkbox"]');
         if (!target) return;
@@ -913,7 +943,7 @@
 
     document.addEventListener('click', function(e) {
         var target = e.target.closest('[data-action]');
-        if (!target || target.tagName === 'INPUT') return; // let change handle inputs
+        if (!target || target.tagName === 'INPUT') return; 
         var action = target.getAttribute('data-action');
         var id = target.getAttribute('data-id');
         if (action === 'delete') {
@@ -938,10 +968,30 @@
             }
             
             var grandTotal = 0;
+            var mitraNames = new Set();
             for (var i = 0; i < selectedCart.length; i++) {
                 grandTotal += selectedCart[i].price * selectedCart[i].qty;
+                mitraNames.add(selectedCart[i].mitra);
             }
             document.getElementById('paymentTotalDisplay').textContent = formatRupiah(grandTotal);
+
+            var bankHtml = '';
+            mitraNames.forEach(function(m) {
+                if (mitraBanks[m] && mitraBanks[m].length > 0) {
+                    bankHtml += '<h6 class="fw-bold mt-2 text-dark border-bottom pb-1">Rekening ' + m + '</h6>';
+                    mitraBanks[m].forEach(function(b) {
+                        bankHtml += '<div class="bank-detail mb-2 bg-white p-2 rounded border">';
+                        bankHtml += '<p class="mb-0 small fw-bold text-primary">' + b.bank_name + '</p>';
+                        bankHtml += '<h5 class="fw-bold mb-0 text-dark">' + b.account_number + '</h5>';
+                        bankHtml += '<div class="small text-muted">a/n ' + b.account_name + '</div>';
+                        bankHtml += '</div>';
+                    });
+                } else {
+                    bankHtml += '<div class="small text-danger mb-2">Mitra ' + m + ' belum mengatur rekening bank. Silakan pilih metode lain.</div>';
+                }
+            });
+            bankHtml += '<p class="mt-3 mb-0 x-small text-muted" style="font-size: 0.7rem;">Silahkan transfer ke rekening Mitra untuk memproses pesanan.</p>';
+            document.getElementById('bankInstructions').innerHTML = bankHtml;
 
             
             var cartModalEl = document.getElementById('cartModal');
@@ -961,7 +1011,6 @@
         getCart();
         updateCartBadge();
         
-        // Jika flash message success checkout muncul, baru kosongkan keranjang lokal
         @if(session('success') && str_contains(session('success'), 'Checkout berhasil'))
             localStorage.removeItem('panenhub_cart');
             updateCartBadge();

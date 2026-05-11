@@ -51,6 +51,15 @@
         .btn-checkout { background-color: var(--shopee-red); color: white; border: none; padding: 12px 50px; font-weight: bold; border-radius: 4px; }
 
         footer { background-color: #1b5e20; color: white; padding: 40px 0; margin-top: 60px; }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            to { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        }
     </style>
 </head>
 <body>
@@ -278,7 +287,18 @@
         if (!currentUser) return openLogin();
         cart.push({ name, price, img, qty: 1 });
         updateCartBadge();
-        alert("Ditambahkan!");
+        
+        var toast = document.createElement('div');
+        toast.innerHTML = '<div class="mb-3"><i class="bi bi-check-circle-fill" style="font-size: 3.5rem; display: block;"></i></div>' + 
+                         '<div class="fw-bold fs-4 mb-2">Berhasil!</div>' +
+                         '<div class="small opacity-75">' + name + ' telah ditambahkan ke keranjang belanja Anda.</div>';
+        toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(46, 125, 50, 0.95);backdrop-filter:blur(10px);color:#fff;padding:40px 60px;border-radius:24px;z-index:9999;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);animation:zoomIn .4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;text-align:center;min-width:320px;border:1px solid rgba(255,255,255,0.1);';
+        document.body.appendChild(toast);
+        
+        setTimeout(function() { 
+            toast.style.animation = 'fadeOut .3s ease forwards';
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 1800);
     }
 
     function updateCartBadge() {

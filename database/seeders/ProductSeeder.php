@@ -19,7 +19,7 @@ class ProductSeeder extends Seeder
                 'category' => 'Beras Merah',
                 'price' => 25000,
                 'stock' => 100,
-                'image' => 'products/beras-merah.jpg' // Nanti kita siapkan gambarnya
+                'image' => 'products/beras-merah.jpg' 
             ]);
 
             Product::create([

@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-
-    // Tambahkan field yang ada di migration kamu biar bisa diisi
     protected $fillable = [
         'user_id', 
         'name', 

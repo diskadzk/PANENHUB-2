@@ -9,13 +9,12 @@
     <style>
         :root {
             --primary-green: #2e7d32;
-            --muted-blue: #1e40af;
         }
-        .btn-edit { color: var(--muted-blue) !important; border-color: var(--muted-blue) !important; }
-        .btn-edit:hover { background-color: var(--muted-blue) !important; color: white !important; }
-        .text-muted-blue { color: var(--muted-blue) !important; }
-        .btn-muted-blue { background-color: var(--muted-blue); color: white; }
-        .btn-muted-blue:hover { background-color: #173693; color: white; }
+        .btn-edit { color: var(--primary-green) !important; border-color: var(--primary-green) !important; }
+        .btn-edit:hover { background-color: var(--primary-green) !important; color: white !important; }
+        .text-muted-green { color: var(--primary-green) !important; }
+        .btn-muted-green { background-color: var(--primary-green); color: white; }
+        .btn-muted-green:hover { background-color: #1b5e20; color: white; }
         body { background-color: #f4fdf6; font-family: 'Segoe UI', sans-serif; }
         .navbar { background: #fff !important; border-bottom: 2px solid var(--primary-green); padding: 12px 0; }
         .navbar-brand { font-size: 1.5rem; color: var(--primary-green) !important; font-weight: bold; }
@@ -145,7 +144,7 @@
                                 <span class="badge-stock">{{ $product->stock }}</span>
                             </td>
                             <td class="text-center">
-                                <button class="btn btn-outline-primary btn-sm rounded-pill px-3 btn-edit" 
+                                <button class="btn btn-outline-success btn-sm rounded-pill px-3 btn-edit" 
                                     onclick="openEditModal({{ $product->id }}, '{{ addslashes($product->name) }}', '{{ $product->category }}', {{ $product->price }}, {{ $product->stock }})">
                                     <i class="bi bi-pencil me-1"></i> Edit
                                 </button>
@@ -240,7 +239,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold text-muted-blue"><i class="bi bi-pencil-square me-2"></i> Edit Hasil Panen</h5>
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-pencil-square me-2"></i> Edit Hasil Panen</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
@@ -273,7 +272,7 @@
                         <label class="form-label fw-bold small text-muted">Foto Produk (Kosongkan jika tidak ingin ganti)</label>
                         <input type="file" name="image" class="form-control bg-light border-0" accept="image/jpeg,image/png,image/jpg">
                     </div>
-                    <button type="submit" class="btn btn-muted-blue w-100 fw-bold rounded-pill py-2">Simpan Perubahan</button>
+                    <button type="submit" class="btn btn-success w-100 fw-bold rounded-pill py-2">Simpan Perubahan</button>
                 </form>
             </div>
         </div>

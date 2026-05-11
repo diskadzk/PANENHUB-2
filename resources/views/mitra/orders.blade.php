@@ -113,6 +113,13 @@
                                     <div class="x-small text-secondary" style="font-size: 0.75rem;"><i class="bi bi-info-circle me-1"></i> {{ $order->notes }}</div>
                                 @endif
                                 <div class="mt-1 small fw-bold text-success">{{ $order->payment_method }}</div>
+                                @if($order->proof_of_payment)
+                                    <div class="mt-2">
+                                        <a href="{{ asset('storage/' . $order->proof_of_payment) }}" target="_blank" class="btn btn-sm btn-outline-success py-0 px-2 small" style="font-size: 0.7rem;">
+                                            <i class="bi bi-image me-1"></i> Lihat Bukti
+                                        </a>
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 @foreach($order->items as $item)

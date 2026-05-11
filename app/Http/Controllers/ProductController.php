@@ -9,27 +9,17 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    /**
-     * Menampilkan daftar produk milik mitra yang sedang login (untuk Dashboard).
-     */
     public function index()
     {
-        // Mengambil produk berdasarkan user_id yang sedang login
         $products = Product::where('user_id', Auth::id())->get();
         return response()->json($products);
     }
 
-    /**
-     * Menampilkan form tambah produk.
-     */
     public function create()
     {
         return view('products.create');
     }
 
-    /**
-     * Menyimpan produk baru ke database.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -54,9 +44,6 @@ class ProductController extends Controller
         return redirect()->back()->with('success', 'Produk Berhasil Ditambahkan!');
     }
 
-    /**
-     * Menghapus produk.
-     */
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
@@ -73,9 +60,6 @@ class ProductController extends Controller
 
         return redirect()->back()->with('success', 'Produk berhasil dihapus!');
     }
-    /**
-     * Memperbarui produk.
-     */
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
@@ -108,5 +92,59 @@ class ProductController extends Controller
         $product->save();
 
         return redirect()->back()->with('success', 'Produk berhasil diperbarui!');
+    }
+
+    public function storeBank(Request $request)
+    {
+        $request->validate([
+            'bank_name' => 'required|string',
+            'account_number' => 'required|string',
+            'account_name' => 'required|string',
+        ]);
+
+        \App\Models\BankAccount::create([
+            'user_id' => Auth::id(),
+            'bank_name' => $request->bank_name,
+            'account_number' => $request->account_number,
+            'account_name' => $request->account_name,
+        ]);
+
+        return redirect()->back()->with('success', 'Rekening Bank berhasil ditambahkan!');
+    }
+
+    public function updateBank(Request $request, $id)
+    {
+        $bank = \App\Models\BankAccount::findOrFail($id);
+
+        if ($bank->user_id !== Auth::id()) {
+            return redirect()->back()->withErrors(['msg' => 'Tidak diizinkan.']);
+        }
+
+        $request->validate([
+            'bank_name' => 'required|string',
+            'account_number' => 'required|string',
+            'account_name' => 'required|string',
+        ]);
+
+        $bank->update([
+            'bank_name' => $request->bank_name,
+            'account_number' => $request->account_number,
+            'account_name' => $request->account_name,
+        ]);
+
+        return redirect()->back()->with('success', 'Rekening Bank berhasil diperbarui!');
+    }
+
+    public function destroyBank($id)
+    {
+        $bank = \App\Models\BankAccount::findOrFail($id);
+        
+        if ($bank->user_id !== Auth::id()) {
+            return redirect()->back()->withErrors(['msg' => 'Tidak diizinkan.']);
+        }
+
+        $bank->delete();
+
+        return redirect()->back()->with('success', 'Rekening Bank berhasil dihapus!');
     }
 }

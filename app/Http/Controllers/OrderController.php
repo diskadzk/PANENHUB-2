@@ -14,12 +14,27 @@ class OrderController extends Controller
 {
     public function checkout(Request $request)
     {
-        $request->validate([
+        $validator = \Validator::make($request->all(), [
             'payment_method' => 'required|string',
             'address' => 'required|string',
             'notes' => 'nullable|string',
             'cart' => 'required|json',
+            'proof_of_payment' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $proofPath = null;
+        if ($request->hasFile('proof_of_payment')) {
+            $file = $request->file('proof_of_payment');
+            if ($file->isValid()) {
+                $proofPath = $file->store('proofs', 'public');
+            } else {
+                return back()->withErrors(['proof_of_payment' => 'Gagal mengunggah file: ' . $file->getErrorMessage()])->withInput();
+            }
+        }
 
         $cart = json_decode($request->cart, true);
 
@@ -87,6 +102,7 @@ class OrderController extends Controller
                     'payment_method' => $request->payment_method,
                     'address' => $request->address,
                     'notes' => $request->notes,
+                    'proof_of_payment' => $proofPath,
                 ]);
 
                 foreach ($orderData['items'] as $it) {

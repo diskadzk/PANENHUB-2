@@ -178,18 +178,24 @@
                 </div>
             </div>
             
-            <div class="order-footer" style="padding: 20px 24px; background: #fffdf9; display: flex; justify-content: space-between; align-items: center;">
-                <div class="text-muted small">
-                    {{ $order->created_at->format('d M Y, H:i') }} • Metode Pembayaran: <span class="fw-bold">{{ strtoupper($order->payment_method) }}</span>
-                </div>
-                <div class="d-flex align-items-center">
-                    <div class="me-4 d-flex align-items-center gap-2">
-                        <span class="text-dark small"><i class="bi bi-shield-check text-success"></i> Total Pesanan:</span>
-                        <span class="total-amount fs-3 text-success fw-bold m-0" style="line-height:1;">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
+            <div class="order-footer" style="padding: 24px; background: #fffdf9; border-top: 1px solid #f8f8f8;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="text-muted small d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar3"></i> {{ $order->created_at->format('d M Y, H:i') }}
+                        <span class="text-light mx-1">|</span>
+                        <i class="bi bi-wallet2"></i> <span class="fw-bold text-dark">{{ strtoupper($order->payment_method) }}</span>
                     </div>
-                    <div style="min-width: 200px;">
-                        <button class="btn btn-success fw-bold shadow-sm mb-2 w-100" style="border-radius: 2px; background: var(--primary-green);">Beli Lagi</button>
-                        <button class="btn btn-outline-secondary btn-sm w-100" style="border-radius: 2px;">Tampilkan Rincian Pesanan</button>
+                    
+                    <div class="d-flex align-items-center gap-4 ms-auto">
+                        <div class="text-end">
+                            <div class="text-muted small mb-1"><i class="bi bi-shield-check text-success me-1"></i> Total Pesanan:</div>
+                            <div class="total-amount fs-2 text-success fw-bold m-0" style="line-height: 1;">Rp {{ number_format($order->total_price, 0, ',', '.') }}</div>
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-2" style="min-width: 180px;">
+                            <button class="btn btn-success fw-bold shadow-sm py-2" style="border-radius: 4px; background: var(--primary-green); border: none;">Beli Lagi</button>
+                            <button class="btn btn-outline-secondary btn-sm py-1" style="border-radius: 4px; font-size: 0.8rem;">Tampilkan Rincian Pesanan</button>
+                        </div>
                     </div>
                 </div>
             </div>

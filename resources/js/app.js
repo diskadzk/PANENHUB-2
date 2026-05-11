@@ -74,10 +74,33 @@ window.addToCart = function(id, name, price, image, mitra) {
     saveCart(cart);
 
     var toast = document.createElement('div');
-    toast.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>' + name + ' ditambahkan ke keranjang!';
-    toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2e7d32;color:#fff;padding:12px 28px;border-radius:50px;font-weight:600;font-size:0.9rem;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.15);animation:fadeInUp .3s ease;';
+    toast.innerHTML = '<div class="mb-3"><i class="bi bi-check-circle-fill" style="font-size: 3.5rem; display: block;"></i></div>' + 
+                     '<div class="fw-bold fs-4 mb-2">Berhasil!</div>' +
+                     '<div class="small opacity-75">' + name + ' telah ditambahkan ke keranjang belanja Anda.</div>';
+    toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(46, 125, 50, 0.95);backdrop-filter:blur(10px);color:#fff;padding:40px 60px;border-radius:24px;z-index:9999;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);animation:zoomIn .4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;text-align:center;min-width:320px;border:1px solid rgba(255,255,255,0.1);';
     document.body.appendChild(toast);
-    setTimeout(function() { toast.remove(); }, 2000);
+    
+    // Add keyframes if not present
+    if (!document.getElementById('panenhub-animations')) {
+        var style = document.createElement('style');
+        style.id = 'panenhub-animations';
+        style.innerHTML = `
+            @keyframes zoomIn {
+                from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                to { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    setTimeout(function() { 
+        toast.style.animation = 'fadeOut .3s ease forwards';
+        setTimeout(function() { toast.remove(); }, 300);
+    }, 1800);
 }
 
 window.removeFromCart = function(id) {

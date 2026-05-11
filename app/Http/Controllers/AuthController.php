@@ -74,8 +74,6 @@ class AuthController extends Controller
         return redirect('/')->with('logged_out', true);
     }
 
-    // ===== SOCIAL LOGIN (Google & Facebook) =====
-
     public function redirectToProvider($provider)
     {
         return Socialite::driver($provider)->redirect();
