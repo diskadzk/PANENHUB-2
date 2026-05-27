@@ -107,6 +107,70 @@
             margin-top: 20px;
             box-shadow: 0 10px 20px rgba(46, 125, 50, 0.2);
         }
+        
+        @media (max-width: 575.98px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .page-title {
+                font-size: 1.8rem;
+                margin-bottom: 20px;
+            }
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 12px;
+                padding: 15px !important;
+            }
+            .order-header > div {
+                width: 100%;
+                border-right: none !important;
+                padding-right: 0 !important;
+            }
+            .order-header .order-status {
+                text-align: left;
+            }
+            .product-item {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 12px;
+                padding: 15px 0 !important;
+            }
+            .product-details {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 10px;
+                width: 100% !important;
+            }
+            .product-details .text-end {
+                text-align: left !important;
+                width: 100%;
+            }
+            .order-footer {
+                padding: 15px !important;
+            }
+            .order-footer > div {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 15px;
+                width: 100%;
+            }
+            .order-footer .d-flex.align-items-center.flex-wrap.gap-4 {
+                width: 100% !important;
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 15px;
+            }
+            .order-footer .text-end {
+                text-align: left !important;
+                width: 100%;
+            }
+            .order-footer .d-flex.flex-column {
+                width: 100% !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -136,65 +200,65 @@
     </div>
     @else
         @foreach($orders as $order)
-        <div class="order-card" style="border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); border: 1px solid #eee;">
-            <div class="order-header" style="padding: 15px 20px; border-bottom: 1px solid #f0f0f0; background: #fafafa;">
-                <div class="mitra-info text-dark" style="font-weight: 500; font-size: 0.95rem;">
-                    <span class="badge bg-success me-2">Star</span>
-                    <span class="fw-bold me-2">{{ $order->mitra->name ?? 'Mitra PanenHub' }}</span>
-                    <i class="bi bi-chat-dots-fill text-success fs-5 cursor-pointer"></i>
-                    <button class="btn btn-outline-secondary btn-sm ms-3" style="font-size: 0.75rem; padding: 2px 8px; border-radius: 2px;"><i class="bi bi-shop"></i> Kunjungi Toko</button>
+        <div class="order-card mb-4" style="border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); border: 1px solid #eee; background: #fff;">
+            <!-- Header Toko -->
+            <div class="order-header d-flex justify-content-between align-items-center flex-wrap gap-3" style="padding: 16px 24px; border-bottom: 1px solid #f0f0f0; background: #fafafa; border-radius: 8px 8px 0 0;">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="badge bg-success" style="font-size: 0.7rem; padding: 4px 8px;">Star</span>
+                    <span class="fw-bold text-dark" style="font-size: 1rem; border-right: 1px solid #ddd; padding-right: 12px;">{{ $order->mitra->name ?? 'Mitra PanenHub' }}</span>
+                    <button class="btn btn-sm btn-success ms-1" style="font-size: 0.75rem; padding: 2px 10px;"><i class="bi bi-chat-dots-fill"></i> Chat</button>
+                    <a href="#" class="btn btn-sm btn-outline-secondary ms-1" style="font-size: 0.75rem; padding: 2px 10px;"><i class="bi bi-shop"></i> Kunjungi Toko</a>
                 </div>
-                <div class="d-flex align-items-center">
-                    <div class="small text-muted me-3 border-end pe-3">No: <span class="fw-bold">{{ $order->order_number }}</span></div>
-                    <div class="order-status status-{{ $order->status }}" style="font-size:0.85rem; padding:0; background:none; color:var(--primary-green);">
-                        @if($order->status == 'menunggu') <i class="bi bi-hourglass-split"></i> MENUNGGU KONFIRMASI
-                        @elseif($order->status == 'diproses') <i class="bi bi-box-seam"></i> SEDANG DIKEMAS
-                        @elseif($order->status == 'dikirim') <i class="bi bi-truck"></i> SEDANG DIKIRIM
-                        @elseif($order->status == 'selesai') <i class="bi bi-patch-check-fill"></i> SELESAI
+                <div class="d-flex align-items-center gap-3">
+                    <div class="small text-muted" style="border-right: 1px solid #ddd; padding-right: 12px;">ID Pesanan: <span class="fw-bold text-dark">{{ $order->order_number }}</span></div>
+                    <div class="order-status fw-bold text-uppercase" style="font-size: 0.85rem; color: var(--primary-green);">
+                        @if($order->status == 'menunggu') <i class="bi bi-hourglass-split me-1"></i> Menunggu Konfirmasi
+                        @elseif($order->status == 'diproses') <i class="bi bi-box-seam me-1"></i> Sedang Dikemas
+                        @elseif($order->status == 'dikirim') <i class="bi bi-truck me-1"></i> Sedang Dikirim
+                        @elseif($order->status == 'selesai') <i class="bi bi-patch-check-fill me-1"></i> Selesai
                         @endif
                     </div>
                 </div>
             </div>
             
-            <div class="order-body" style="padding: 0;">
-                
-                <div class="px-4 py-3 border-bottom border-light">
-                    @foreach($order->items as $item)
-                    <div class="product-item" style="border-bottom: 1px dashed #eee; padding-bottom: 15px; margin-bottom: 15px;">
-                        <img src="{{ asset($item->product_image) }}" alt="{{ $item->product_name }}" class="product-img" style="border-radius: 2px; width: 80px; height: 80px; border: 1px solid #eee;">
-                        <div class="product-details" style="align-items: flex-start;">
-                            <div style="flex: 1;">
-                                <div class="product-name text-dark fw-bold" style="font-size: 1rem;">{{ $item->product_name }}</div>
-                                <div class="small text-muted mb-2">Bebas Pengembalian 7 Hari</div>
-                                <div class="product-meta fw-bold">x{{ $item->quantity }}</div>
-                                <span class="badge border border-success border-opacity-50 text-success rounded-1 bg-success-subtle mt-2"><i class="bi bi-lightning-fill text-warning"></i> PanenHub Extra</span>
-                            </div>
-                            <div class="price-total d-flex align-items-center h-100 mt-2">
-                                <span class="text-success fw-bold fs-5">Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</span>
-                            </div>
+            <!-- Daftar Produk -->
+            <div class="order-body" style="padding: 10px 24px;">
+                @foreach($order->items as $item)
+                <div class="product-item d-flex align-items-center py-3 {{ !$loop->last ? 'border-bottom' : '' }}" style="gap: 20px;">
+                    <img src="{{ asset($item->product_image) }}" alt="{{ $item->product_name }}" class="product-img" style="border-radius: 4px; width: 80px; height: 80px; border: 1px solid #f0f0f0; object-fit: cover;">
+                    <div class="product-details d-flex justify-content-between align-items-center w-100">
+                        <div class="flex-grow-1">
+                            <h6 class="product-name text-dark fw-bold mb-1" style="font-size: 1.1rem;">{{ $item->product_name }}</h6>
+                            <div class="small text-muted mb-1">Bebas Pengembalian 7 Hari</div>
+                            <div class="product-meta text-dark fw-medium">x{{ $item->quantity }}</div>
+                            <span class="badge border border-success border-opacity-50 text-success rounded-1 bg-success-subtle mt-2" style="font-size: 0.75rem;"><i class="bi bi-lightning-fill text-warning"></i> PanenHub Extra</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="text-success fw-bold fs-5">Rp {{ number_format($item->price * $item->quantity, 0, ',', '.') }}</div>
                         </div>
                     </div>
-                    @endforeach
                 </div>
+                @endforeach
             </div>
             
-            <div class="order-footer" style="padding: 24px; background: #fffdf9; border-top: 1px solid #f8f8f8;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div class="text-muted small d-flex align-items-center gap-2">
-                        <i class="bi bi-calendar3"></i> {{ $order->created_at->format('d M Y, H:i') }}
-                        <span class="text-light mx-1">|</span>
-                        <i class="bi bi-wallet2"></i> <span class="fw-bold text-dark">{{ strtoupper($order->payment_method) }}</span>
+            <!-- Footer Pesanan -->
+            <div class="order-footer" style="padding: 24px; background: #fffdf9; border-top: 1px solid #f8f8f8; border-radius: 0 0 8px 8px;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-4">
+                    <div class="text-muted small d-flex align-items-center gap-3">
+                        <span><i class="bi bi-calendar3 me-1"></i> {{ $order->created_at->format('d M Y, H:i') }}</span>
+                        <span class="text-secondary opacity-50">|</span>
+                        <span><i class="bi bi-wallet2 me-1"></i> <span class="fw-bold text-dark">{{ strtoupper($order->payment_method) }}</span></span>
                     </div>
                     
-                    <div class="d-flex align-items-center gap-4 ms-auto">
+                    <div class="d-flex align-items-center flex-wrap gap-4 ms-md-auto">
                         <div class="text-end">
                             <div class="text-muted small mb-1"><i class="bi bi-shield-check text-success me-1"></i> Total Pesanan:</div>
-                            <div class="total-amount fs-2 text-success fw-bold m-0" style="line-height: 1;">Rp {{ number_format($order->total_price, 0, ',', '.') }}</div>
+                            <div class="total-amount fs-2 text-success fw-bold" style="line-height: 1;">Rp {{ number_format($order->total_price, 0, ',', '.') }}</div>
                         </div>
                         
-                        <div class="d-flex flex-column gap-2" style="min-width: 180px;">
-                            <button class="btn btn-success fw-bold shadow-sm py-2" style="border-radius: 4px; background: var(--primary-green); border: none;">Beli Lagi</button>
-                            <button class="btn btn-outline-secondary btn-sm py-1" style="border-radius: 4px; font-size: 0.8rem;">Tampilkan Rincian Pesanan</button>
+                        <div class="d-flex flex-column gap-2" style="min-width: 200px;">
+                            <button class="btn btn-success fw-bold py-2 shadow-sm" style="border-radius: 6px; background: var(--primary-green); border: none;">Beli Lagi</button>
+                            <button class="btn btn-outline-secondary btn-sm py-1" style="border-radius: 6px; font-size: 0.85rem;">Tampilkan Rincian Pesanan</button>
                         </div>
                     </div>
                 </div>
